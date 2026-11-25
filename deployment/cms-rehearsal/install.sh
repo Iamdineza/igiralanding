@@ -7,11 +7,34 @@ gateway="$(curl -fsS --max-time 5 http://127.0.0.1:18182/healthz)"
 [[ "$gateway" == "CMS rehearsal gateway" ]] || { echo 'Unexpected rehearsal gateway.' >&2; exit 1; }
 systemctl is-active --quiet igira-cms-staging-publish.timer
 
-if [[ ! -f .env ]]; then
-  printf 'CMS_REVALIDATION_SECRET=%s\n' "$(openssl rand -hex 32)" > .env
+worker_config=/etc/igira/cms-staging-publish.env
+secret="$(sed -n 's/^CMS_REVALIDATION_SECRET=//p' "$worker_config" 2>/dev/null || true)"
+if [[ -z "$secret" && -f .env ]]; then
+  secret="$(sed -n 's/^CMS_REVALIDATION_SECRET=//p' .env)"
 fi
-secret="$(sed -n 's/^CMS_REVALIDATION_SECRET=//p' .env)"
+secret="${secret:-$(openssl rand -hex 32)}"
 [[ "$secret" =~ ^[0-9a-f]{64}$ ]] || { echo 'Invalid rehearsal cache secret.' >&2; exit 1; }
+
+public_key="$(python3 - /home/igiraadmin/igira-staging-prep-20261106/deployment/staging/.env.staging <<'PYCODE'
+import base64, json, re, sys
+from pathlib import Path
+matches = re.findall(r"^ANON_KEY=(.+)$", Path(sys.argv[1]).read_text(), re.M)
+try:
+    key, = matches
+    key = key.strip().strip(chr(34) + chr(39))
+    if not re.fullmatch(r"[\w-]+\.[\w-]+\.[\w-]+", key, re.ASCII):
+        raise ValueError()
+    payload = key.split(".")[1]
+    if json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["role"] != "anon":
+        raise ValueError()
+except (ValueError, KeyError, TypeError):
+    sys.exit("Expected a rehearsal anon JWT.")
+print(key)
+PYCODE
+)"
+env_tmp="$(mktemp .env.XXXXXX)"
+printf 'CMS_REVALIDATION_SECRET=%s\nCMS_PUBLIC_API_KEY=%s\n' "$secret" "$public_key" > "$env_tmp"
+mv -f "$env_tmp" .env
 
 docker compose config --quiet
 docker compose up -d --build

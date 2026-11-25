@@ -12,6 +12,7 @@ services:
     mem_limit: 512m
     cpus: 0.5
     environment:
+      CMS_PUBLIC_API_KEY: ${CMS_PUBLIC_API_KEY:?Required}
       CMS_INTERNAL_API_URL: http://igira-cms-rehearsal-gateway-gateway-1:8080
       CMS_REVALIDATION_SECRET: ${CMS_REVALIDATION_SECRET:?Required}
     ports:
