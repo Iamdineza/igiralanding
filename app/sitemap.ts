@@ -6,7 +6,7 @@ const origin = 'https://igiraprovisoire.rw'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries = new Map<string, MetadataRoute.Sitemap[number]>()
-  for (const path of ['/', '/sponsors', '/blog', ...blogArticles.map(({ slug }) => `/blog/${slug}`)]) {
+  for (const path of ['/', '/sponsors', '/creator', '/blog', ...blogArticles.map(({ slug }) => `/blog/${slug}`)]) {
     const url = `${origin}${path}`
     entries.set(url, { url })
   }

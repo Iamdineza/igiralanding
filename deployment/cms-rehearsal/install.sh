@@ -42,7 +42,7 @@ docker compose up -d --build
 verified=false
 for attempt in $(seq 1 25); do
   if page="$(curl -fsS --max-time 4 http://127.0.0.1:18183/blog 2>/dev/null)" \
-    && [[ "$page" == *"CMS Rehearsal Test"* ]]; then
+    && [[ "$page" == *"CMS Rehearsal Test"* && "$page" == *"Good preparation"* && "$page" == *"More to explore"* ]]; then
     verified=true
     break
   fi
@@ -50,9 +50,17 @@ for attempt in $(seq 1 25); do
 done
 if [[ "$verified" != true ]]; then
   docker compose logs --no-color --tail=20 landing >&2
-  echo 'Rehearsal landing did not render the existing test article.' >&2
+  echo 'Rehearsal landing did not render the redesigned blog and existing test article.' >&2
   exit 1
 fi
+
+article="$(curl -fsS --max-time 10 http://127.0.0.1:18183/blog/cms-scheduler-rehearsal)"
+image="$(printf '%s' "$article" | python3 -c 'import re, sys; match = re.search(r"src=\"(/blog/media/[a-f0-9-]{36}\.webp)\"", sys.stdin.read()); print(match[1] if match else "")')"
+[[ -n "$image" ]] || { echo 'The published rehearsal article is missing its uploaded image.' >&2; exit 1; }
+content_type="$(curl -fsS --max-time 10 -o /dev/null -w '%{content_type}' "http://127.0.0.1:18183$image")"
+[[ "$content_type" == image/webp ]]
+sitemap="$(curl -fsS --max-time 10 http://127.0.0.1:18183/sitemap.xml)"
+[[ "$sitemap" == *'/blog/cms-scheduler-rehearsal'* && "$sitemap" == *'/blog/right-of-way-rwanda'* ]]
 
 mkdir -p /etc/igira
 worker_env="$(mktemp /etc/igira/.cms-staging-publish.XXXXXX)"
