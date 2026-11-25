@@ -41,3 +41,7 @@ For staging, point `CMS_INTERNAL_API_URL` at the staging Supabase API gateway re
 The first integration reads English articles at the existing `/blog/[slug]` URLs. A published CMS article replaces the legacy entry with the same slug. Other legacy articles keep their existing pages and images.
 
 The Next.js runtime caches published reads for 60 seconds. Configure `CMS_REVALIDATION_SECRET` for the private `POST /api/internal/cms/revalidate` endpoint. The publisher sends the secret as a Bearer credential. Keep the route off public ingress and call it over the private Docker network. In staging, confirm that a publish refreshes the article, listing, homepage and sitemap without a Next.js rebuild or restart.
+
+## Outbound links
+
+Use `outboundHref(url, placement)` from `lib/outbound-links.ts` when adding a link to the learner app or an external website. Choose a stable placement such as `sponsor_profile`. The helper adds missing UTM fields and preserves any attribution already supplied by the destination URL.

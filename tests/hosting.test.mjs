@@ -95,3 +95,24 @@ test('actual inquiry draft encodes untrusted fields and rejects missing or overs
   assert.throws(() => exports.inquiryDraft(form))
   assert.throws(() => exports.inquiryDraft(new FormData()))
 })
+
+test('outbound attribution preserves existing tags, query strings and internal navigation', () => {
+  const exports = {}
+  const source = readFileSync(new URL('../lib/outbound-links.ts', import.meta.url), 'utf8')
+  const require = () => ({ SITE_ORIGIN: 'https://igiraprovisoire.rw' })
+  vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { exports, URL, require })
+  const { outboundHref } = exports
+  const app = new URL(outboundHref('https://app.igiraprovisoire.rw/practice?lang=rw#start', 'article_app'))
+  assert.equal(app.searchParams.get('utm_source'), 'igiraprovisoire.rw')
+  assert.equal(app.searchParams.get('utm_medium'), 'referral')
+  assert.equal(app.searchParams.get('utm_campaign'), 'igira_landing')
+  assert.equal(app.searchParams.get('utm_content'), 'article_app')
+  assert.equal(app.searchParams.get('lang'), 'rw')
+  assert.equal(app.hash, '#start')
+  const partner = new URL(outboundHref('https://sokrab.com/home?utm_campaign=partner', 'sponsor_profile'))
+  assert.equal(partner.searchParams.get('utm_campaign'), 'partner')
+  assert.equal(partner.searchParams.get('utm_content'), 'sponsor_profile')
+  for (const href of ['/blog', '#articles', 'mailto:info@igiraprovisoire.rw', 'https://igiraprovisoire.rw/blog']) {
+    assert.equal(outboundHref(href, 'example'), href)
+  }
+})

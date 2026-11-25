@@ -1,5 +1,6 @@
 'use client'
 
+import { outboundHref } from '@/lib/outbound-links'
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ArrowRight, ArrowUpRight, Menu, ShieldCheck, X } from 'lucide-react'
@@ -15,8 +16,8 @@ export default function BrandNavbar() {
     <header className="brand-nav"><div className="brand-container brand-nav-inner">
       <a className="brand-logo" href="/#top" aria-label="Igira Provisoire home"><img src="/igira-logo.png" alt="Igira Provisoire" width={160} height={60} /></a>
       <nav className="brand-desktop-nav" aria-label="Main navigation">{links.map(([name, href]) => <a key={name} href={resolveHref(href)}>{name}</a>)}</nav>
-      <a href={APP_ORIGIN} className="brand-button brand-button-yellow brand-nav-start">Start learning <ArrowUpRight size={17} /></a>
+      <a href={outboundHref(APP_ORIGIN, 'navbar_app')} className="brand-button brand-button-yellow brand-nav-start">Start learning <ArrowUpRight size={17} /></a>
       <button className="brand-menu-toggle" type="button" aria-expanded={menu} aria-controls="brand-mobile-navigation" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
-    </div>{menu && <nav className="brand-mobile-nav brand-container" id="brand-mobile-navigation" aria-label="Mobile navigation">{links.map(([name, href]) => <a key={name} href={resolveHref(href)} onClick={() => setMenu(false)}>{name}<ArrowRight size={17} /></a>)}<a href={APP_ORIGIN}>Start learning <ArrowUpRight size={17} /></a></nav>}</header>
+    </div>{menu && <nav className="brand-mobile-nav brand-container" id="brand-mobile-navigation" aria-label="Mobile navigation">{links.map(([name, href]) => <a key={name} href={resolveHref(href)} onClick={() => setMenu(false)}>{name}<ArrowRight size={17} /></a>)}<a href={outboundHref(APP_ORIGIN, 'navbar_app')}>Start learning <ArrowUpRight size={17} /></a></nav>}</header>
   </>
 }

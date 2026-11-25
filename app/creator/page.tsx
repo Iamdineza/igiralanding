@@ -1,3 +1,4 @@
+import { outboundHref } from '@/lib/outbound-links'
 import type { Metadata } from 'next'
 import { ArrowUpRight, Mail } from 'lucide-react'
 import SiteShell from '@/components/site-shell'
@@ -17,6 +18,6 @@ export default function CreatorPage() {
     </header>
     <section className="creator-story site-section"><div className="site-container creator-story-grid"><h2>It started with<br />a familiar challenge.</h2><div><p>Reading an entire driving theory rulebook can feel overwhelming and time-consuming. That experience inspired Didier to build a simpler, more interactive way to prepare.</p><p>Igira brings practice questions, mock tests and explanations together so learners can build understanding at their own pace—in Kinyarwanda, English or French.</p><p>The aim is straightforward: make preparation clearer, while encouraging learners to understand the rules rather than only memorise answers.</p></div></div></section>
     <section className="site-section site-container creator-support"><div><span className="site-eyebrow">Independent work, practical support</span><h2>Built by Didier.<br />Supported by Sokrab.</h2><p>Sokrab Group supports the platform through hosting infrastructure and technical support. That contribution is recognised separately from the creator’s work.</p><a className="brand-text-link" href="/sponsors">Meet our supporter <ArrowUpRight size={17} /></a></div><div className="creator-support-logo"><img src="/sokrab-logo-black.png" width={280} height={110} alt="Sokrab Group" /><span>Hosting infrastructure & technical support</span></div></section>
-    <section className="creator-next"><div className="site-container"><div><h2>Have an idea for Igira?</h2><p>Share feedback, discuss a partnership or try the learning experience.</p></div><div className="site-actions"><a href="mailto:didier@igiraprovisoire.rw" className="brand-text-link">Contact Didier <Mail size={17} /></a><a href={APP_ORIGIN} className="brand-button brand-button-navy">Start learning <ArrowUpRight size={17} /></a></div></div></section>
+    <section className="creator-next"><div className="site-container"><div><h2>Have an idea for Igira?</h2><p>Share feedback, discuss a partnership or try the learning experience.</p></div><div className="site-actions"><a href="mailto:didier@igiraprovisoire.rw" className="brand-text-link">Contact Didier <Mail size={17} /></a><a href={outboundHref(APP_ORIGIN, 'creator_app')} className="brand-button brand-button-navy">Start learning <ArrowUpRight size={17} /></a></div></div></section>
   </SiteShell>
 }
