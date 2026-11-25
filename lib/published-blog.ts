@@ -1,6 +1,7 @@
 import 'server-only'
 import { connection } from 'next/server'
 import { cache } from 'react'
+import type { AssetKey } from '@/lib/landing-assets'
 
 export const BLOG_CACHE_TAG = 'published-blog'
 
@@ -12,6 +13,7 @@ interface PublishedSummary {
   author_name: string
   published_at: string
   updated_at: string
+  featured_image_key: AssetKey | null
 }
 
 interface PublishedArticle extends PublishedSummary {
@@ -39,13 +41,13 @@ async function readPublished<T>(name: string, parameters: Record<string, string>
 }
 
 export async function getPublishedPosts(limit = 100, offset = 0) {
-  return readPublished<PublishedSummary>('cms_public_posts_v1', {
+  return readPublished<PublishedSummary>('cms_public_posts_v2', {
     p_locale: 'en', p_limit: String(limit), p_offset: String(offset),
   })
 }
 
 export const getPublishedPost = cache(async (slug: string) => {
-  const rows = await readPublished<PublishedArticle>('cms_public_post_v1', {
+  const rows = await readPublished<PublishedArticle>('cms_public_post_v2', {
     p_locale: 'en', p_slug: slug,
   })
   return rows[0]
