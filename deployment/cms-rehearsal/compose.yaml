@@ -1,0 +1,24 @@
+name: igira-cms-landing-rehearsal
+
+services:
+  landing:
+    image: igira-cms-landing:rehearsal
+    build:
+      context: ../..
+      dockerfile: deployment/cms-rehearsal/Dockerfile
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 0.5
+    environment:
+      CMS_INTERNAL_API_URL: http://igira-cms-rehearsal-gateway-gateway-1:8080
+      CMS_REVALIDATION_SECRET: ${CMS_REVALIDATION_SECRET:?Required}
+    ports:
+      - "127.0.0.1:18183:3000"
+    networks: [rehearsal_gateway]
+
+networks:
+  rehearsal_gateway:
+    external: true
+    name: igira-cms-rehearsal-gateway_loopback
