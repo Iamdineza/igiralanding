@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from 'framer-motion'
 import { ArrowRight, ChevronDown, ExternalLink, Menu, Search, X } from 'lucide-react'
 import { Icon } from '@iconify/react'
-import { assetLabel, deviceFrames, landingPageAssets, type AssetKey, type FrameKey } from '@/lib/landing-assets'
+import { assetLabel, deviceFrames, landingPageAssets, type AssetKey, type FrameKey, type LandingAsset } from '@/lib/landing-assets'
 import { TestimonialHeading, TestimonialMarquee } from '@/components/testimonial-marquee'
 
 function Logo() {
@@ -23,7 +23,7 @@ function ImagePlaceholder({ asset, className = '' }: { asset: AssetKey; classNam
 }
 
 function DeviceMockup({ frame, screenshot, className = '' }: { frame: FrameKey; screenshot: AssetKey; className?: string }) {
-  const shot = landingPageAssets[screenshot]
+  const shot: LandingAsset = landingPageAssets[screenshot]
   const device = deviceFrames[frame]
   if (shot.composed) return <div className={`device-mockup composed-mockup ${className}`} data-frame={frame} data-screenshot={screenshot}><img className="composed-device-image" src={shot.src} alt={shot.alt} loading="lazy" /></div>
   return <div className={`device-mockup ${className}`} data-frame={frame} data-screenshot={screenshot}>
@@ -106,7 +106,7 @@ function GoogleTranslateBridge() {
 
 function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
   const [open, setOpen] = useState(false)
-  const [selected, setSelected] = useState(languages[0])
+  const [selected, setSelected] = useState<(typeof languages)[number]>(languages[0])
   return <div className={`language-select ${mobile ? 'language-select-mobile' : ''}`}>
     <button className="language" onClick={() => setOpen((value) => !value)} aria-haspopup="listbox" aria-expanded={open}>
       <span aria-hidden="true">{selected[1]}</span> {selected[0]} <ChevronDown size={13} />
@@ -153,7 +153,16 @@ function LanguageSection() {
   return <section className="language-section"><div className="container language-layout"><Reveal><Pill>MADE TO MEET YOU</Pill><h2>Learn in the language that <SouthingAccent>works for you.</SouthingAccent></h2><p>Clarity matters when you&apos;re learning the rules of the road. Choose the language that makes every concept click.</p></Reveal><Reveal className="language-display" aria-live="polite"><div className="language-highlight-track" aria-label="Supported languages">{languages.map((language, index) => <motion.button key={language} className={`language-highlight ${activeLanguage === index ? 'active-language' : ''}`} onClick={() => setActiveLanguage(index)} aria-pressed={activeLanguage === index}>{language}{activeLanguage === index && <motion.span className="language-highlight-bar" layoutId="language-highlight-bar" transition={{ type: 'spring', stiffness: 300, damping: 28 }} />}</motion.button>)}</div><p className="language-current">Now learning in <strong>{languages[activeLanguage]}</strong></p></Reveal></div></section> }
 
 const articles = [['Featured', 'Understanding Right of Way in Rwanda', 'blogFeatured', 'right-of-way-rwanda'], ['Traffic Rules', 'The road rules every learner should know', 'blogTrafficRules', 'traffic-rules-every-learner'], ['Road Signs', 'Understanding warning road signs', 'blogRoadSigns', 'warning-road-signs'], ['Driving Guide', 'How to prepare for your driving theory test', 'blogDrivingGuide', 'prepare-driving-theory-test']] as const
-function BlogPreview() { const [filter, setFilter] = useState('All'); const filters = ['All', 'Traffic Rules', 'Road Signs', 'Driving Guide']; const filtered = filter === 'All' ? articles : articles.filter(([category]) => category === filter); return <section className="section blog-section" id="blog"><div className="container"><Reveal className="section-heading row-heading"><div><Icon icon="solar:book-2-bold-duotone" width="24" height="24" aria-hidden="true" /><Pill>KNOWLEDGE HUB</Pill><h2>Learn beyond the <HighlightUnderline>test.</HighlightUnderline></h2></div><a className="text-link desktop-only" href="/blog">Explore All Articles <ArrowRight size={16} /></a></Reveal><div className="blog-toolbar"><div className="filter-list">{filters.map((item) => <button key={item} className={filter === item ? 'active' : ''} onClick={() => setFilter(item)}>{item}</button>)}</div><div className="search-box"><Search size={16} /><span>Search articles</span></div></div><div className="articles-grid">{filtered.map(([category, title, image, slug]) => <Reveal className={`article-card ${category === 'Featured' ? 'featured' : ''}`} key={title}><div className="blog-card-image"><ImagePlaceholder asset={image} /></div><div className="article-meta"><span>{category}</span><span>5 min read</span></div><h3>{title}</h3><a href={`/blog/${slug}`} aria-label={`Read ${title}`}>Read article <ArrowRight size={15} /></a></Reveal>)}</div></div></section> }
+type PublishedPreview = { slug: string; title: string }
+function BlogPreview({ published }: { published: PublishedPreview[] }) {
+  const publishedSlugs = new Set(published.map(article => article.slug));
+  const feed = [
+    ...published.map(({ slug, title }) => {
+      const legacy = articles.find(article => article[3] === slug);
+      return [legacy?.[0], title, legacy?.[2], slug] as const;
+    }),
+    ...articles.filter(article => !publishedSlugs.has(article[3])),
+  ].slice(0, 4); const [filter, setFilter] = useState('All'); const filters = ['All', 'Traffic Rules', 'Road Signs', 'Driving Guide']; const filtered = filter === 'All' ? feed : feed.filter(([category]) => category === filter); return <section className="section blog-section" id="blog"><div className="container"><Reveal className="section-heading row-heading"><div><Icon icon="solar:book-2-bold-duotone" width="24" height="24" aria-hidden="true" /><Pill>KNOWLEDGE HUB</Pill><h2>Learn beyond the <HighlightUnderline>test.</HighlightUnderline></h2></div><a className="text-link desktop-only" href="/blog">Explore All Articles <ArrowRight size={16} /></a></Reveal><div className="blog-toolbar"><div className="filter-list">{filters.map((item) => <button key={item} className={filter === item ? 'active' : ''} onClick={() => setFilter(item)}>{item}</button>)}</div><div className="search-box"><Search size={16} /><span>Search articles</span></div></div><div className="articles-grid">{filtered.map(([category, title, image, slug]) => <Reveal className={`article-card ${category === 'Featured' ? 'featured' : ''}`} key={title}>{image && <div className="blog-card-image"><ImagePlaceholder asset={image} /></div>}{category && <div className="article-meta"><span>{category}</span><span>5 min read</span></div>}<h3>{title}</h3><a href={`/blog/${slug}`} aria-label={`Read ${title}`}>Read article <ArrowRight size={15} /></a></Reveal>)}</div></div></section> }
 
 function MobileAppsSection() { return <section className="section apps-section" id="apps"><div className="container apps-layout"><Reveal><Pill>COMING SOON</Pill><h2>Your preparation, <SouthingAccent>wherever you go.</SouthingAccent></h2><p>Dedicated Android and iOS experiences are on the way. Get the same focused preparation, designed for your pocket.</p><div className="app-store-links"><a className="store-badge" href="#apps" aria-label="Get the Android app on Google Play"><img src="/google-play-badge.png" alt="Get it on Google Play" /></a><a className="store-badge" href="#apps" aria-label="Download the iOS app on the App Store"><img src="/app-store-badge.png" alt="Download on the App Store" /></a></div></Reveal><div className="app-devices"><DeviceMockup frame="androidDeviceFrame" screenshot="androidAppScreenshot" className="app-phone android" /><DeviceMockup frame="iosDeviceFrame" screenshot="iosAppScreenshot" className="app-phone ios" /></div></div></section> }
 
@@ -171,4 +180,4 @@ function FinalCTA() { return <section className="final-cta"><div className="cont
 
 export function Footer() { return <footer className="footer"><div className="container footer-top"><div className="footer-brand"><FooterLogo /><p>Modern driving theory preparation, built for Rwanda.</p></div><div><h4>Explore</h4><a href="#about">About</a><a href="#how-it-works">How It Works</a><a href="#blog">Blog</a><a href="https://www.igiraprovisoire.rw">Get Started</a></div><div><h4>Learn</h4><a href="/blog?category=Traffic%20Rules">Traffic Rules</a><a href="/blog?category=Road%20Signs">Road Signs</a><a href="/blog?category=Driving%20Guide">Driving Guide</a></div><div><h4>For Business</h4><a href="#schools">Driving Schools</a><a href="#advertise">Advertise With Us</a><a href="/sponsors">Our Sponsors</a></div></div><div className="container footer-bottom"><span>© 2026 Igira Provisoire</span><div><a href="#">Privacy Policy</a><a href="#">Terms of Use</a></div><span>Made for the road ahead.</span><a className="footer-sponsor-credit" href="https://sokrab.com/home" target="_blank" rel="noreferrer"><span>Proudly sponsored by</span><img src="/sokrab-logo-black.png" alt="Sokrab Group logo" /><ExternalLink size={13} aria-hidden="true" /></a></div></footer> }
 
-export default function LandingPage() { return <main><GoogleTranslateBridge /><LandingNavbar /><ScrollToTop /><HeroSection /><StatsSection /><HowItWorks /><ProductShowcase /><TestimonialsSection /><LanguageSection /><BlogPreview /><MobileAppsSection /><DrivingSchoolSection /><AdvertiseSection /><WhyIgira /><FAQSection /><FinalCTA /><Footer /></main> }
+export default function LandingPage({ published = [] }: { published?: PublishedPreview[] }) { return <main><GoogleTranslateBridge /><LandingNavbar /><ScrollToTop /><HeroSection /><StatsSection /><HowItWorks /><ProductShowcase /><TestimonialsSection /><LanguageSection /><BlogPreview published={published} /><MobileAppsSection /><DrivingSchoolSection /><AdvertiseSection /><WhyIgira /><FAQSection /><FinalCTA /><Footer /></main> }

@@ -31,3 +31,11 @@ To learn more, take a look at the following resources:
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 - [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+
+## VPS CMS integration
+
+For staging, point `CMS_INTERNAL_API_URL` at the staging Supabase API gateway reachable on the landing container's private network. Set `CMS_PUBLIC_API_KEY` only when the gateway requires its public anon JWT. Keep both values server-side and use published-content access for the landing site.
+
+The first integration reads English articles at the existing `/blog/[slug]` URLs. A published CMS article replaces the legacy entry with the same slug. Other legacy articles keep their existing pages and images.
+
+The Next.js runtime caches published reads for 60 seconds. Configure `CMS_REVALIDATION_SECRET` for the private `POST /api/internal/cms/revalidate` endpoint. The publisher sends the secret as a Bearer credential. Keep the route off public ingress and call it over the private Docker network. In staging, confirm that a publish refreshes the article, listing, homepage and sitemap without a Next.js rebuild or restart.
