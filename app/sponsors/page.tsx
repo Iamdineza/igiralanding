@@ -1,5 +1,6 @@
 import { outboundHref } from '@/lib/outbound-links'
 import type { Metadata } from 'next'
+import { connection } from 'next/server'
 import { ArrowRight, ArrowUpRight, BookOpen, Building2, Mail, Megaphone, ShieldCheck } from 'lucide-react'
 import SiteShell from '@/components/site-shell'
 import SupporterSpaces from '@/components/supporter-spaces'
@@ -9,7 +10,8 @@ import { confirmedSponsors } from '@/lib/sponsor-data'
 
 export const metadata: Metadata = { title: 'Sponsorship & Advertising | Igira Provisoire', description: 'Partner with Igira Provisoire to support accessible driving theory preparation in Rwanda.' }
 
-export default function SponsorsPage() {
+export default async function SponsorsPage() {
+  await connection()
   return <SiteShell className="partners-page">
     <header className="partner-heading site-container"><div><span className="site-eyebrow">Partnerships with Igira</span><h1>Help more learners<br />prepare for the road.</h1><p>Support driving education in Rwanda, contribute technology or introduce your brand to people preparing for their next step.</p><div className="site-actions"><a href="#inquiry" className="brand-button brand-button-navy">Start a conversation <ArrowUpRight size={18} /></a><a href="#advertising" className="brand-text-link">Explore advertising <ArrowRight size={18} /></a></div></div><div className="partner-product"><img src="/screens-hero-desktop.png" alt="Igira Provisoire application on a laptop" width={1200} height={800} /><span>A shared investment in clearer preparation.</span></div></header>
     <nav className="partner-jump" aria-label="Partnership sections"><div className="site-container"><a href="#supporters">Our supporters</a><a href="#opportunities">Sponsorship opportunities</a><a href="#advertising">Advertising</a><a href="#inquiry">Get in touch</a></div></nav>
