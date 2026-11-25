@@ -55,6 +55,7 @@ if [[ "$verified" != true ]]; then
 fi
 
 article="$(curl -fsS --max-time 10 http://127.0.0.1:18183/blog/cms-scheduler-rehearsal)"
+[[ "$article" == *"Back to blog"* ]]
 image="$(printf '%s' "$article" | python3 -c 'import re, sys; match = re.search(r"src=\"(/blog/media/[a-f0-9-]{36}\.webp)\"", sys.stdin.read()); print(match[1] if match else "")')"
 [[ -n "$image" ]] || { echo 'The published rehearsal article is missing its uploaded image.' >&2; exit 1; }
 content_type="$(curl -fsS --max-time 10 -o /dev/null -w '%{content_type}' "http://127.0.0.1:18183$image")"
