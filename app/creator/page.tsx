@@ -2,13 +2,14 @@ import { outboundHref } from '@/lib/outbound-links'
 import type { Metadata } from 'next'
 import { ArrowUpRight, Mail } from 'lucide-react'
 import SiteShell from '@/components/site-shell'
+import { pageMetadata } from '@/lib/seo'
 import { APP_ORIGIN } from '@/lib/site-config'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Meet the Creator | Igira Provisoire',
   description: 'Meet Didier Ineza, the creator and developer behind Igira Provisoire.',
-  alternates: { canonical: '/creator' },
-}
+  path: '/creator',
+})
 
 export default function CreatorPage() {
   return <SiteShell className="creator-page">

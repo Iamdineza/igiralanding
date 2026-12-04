@@ -1,8 +1,10 @@
 import SiteShell from '@/components/site-shell'
+import { pageMetadata } from '@/lib/seo'
 import { getBlogCards } from '@/lib/published-blog'
 import { BlogIndexGrid } from '@/components/blog-index'
 
-export const metadata = { title: 'Blog | Igira Provisoire', description: 'Driving theory education, traffic rules and road signs for Rwanda.' }
+// Canonical is /blog for every ?category= filter too, so filtered views are not indexed as duplicates.
+export const metadata = pageMetadata({ title: 'Blog | Igira Provisoire', description: 'Driving theory education, traffic rules and road signs for Rwanda.', path: '/blog' })
 
 export default async function BlogPage() {
   const articles = await getBlogCards()

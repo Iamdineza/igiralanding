@@ -3,12 +3,13 @@ import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { ArrowRight, ArrowUpRight, BookOpen, Building2, Mail, Megaphone, ShieldCheck } from 'lucide-react'
 import SiteShell from '@/components/site-shell'
+import { pageMetadata } from '@/lib/seo'
 import SupporterSpaces from '@/components/supporter-spaces'
 import SponsorPackages from '@/components/sponsor-packages'
 import { InquiryForm, SponsorFAQ } from '@/components/sponsor-components'
 import { confirmedSponsors } from '@/lib/sponsor-data'
 
-export const metadata: Metadata = { title: 'Sponsorship & Advertising | Igira Provisoire', description: 'Partner with Igira Provisoire to support accessible driving theory preparation in Rwanda.' }
+export const metadata: Metadata = pageMetadata({ title: 'Sponsorship & Advertising | Igira Provisoire', description: 'Partner with Igira Provisoire to support accessible driving theory preparation in Rwanda.', path: '/sponsors' })
 
 export default async function SponsorsPage() {
   await connection()

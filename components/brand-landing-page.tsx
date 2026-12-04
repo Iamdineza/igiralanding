@@ -9,6 +9,7 @@ import { Footer } from '@/components/landing-page'
 import { APP_ORIGIN } from '@/lib/site-config'
 import type { BlogCard } from '@/lib/published-blog'
 import { blogCategories } from '@/lib/blog-data'
+import { homeFaq as questions } from '@/lib/home-faq'
 
 const modes = [
   { name: 'Practice questions', icon: BookOpen, title: 'Learn at your own pace.', description: 'Work through questions, review your answers and build your understanding of the rules. Take your time with the topics that need a little more attention.', image: '/screens-desktop-practice.png', action: 'Open practice', path: '/practice', points: ['Question-by-question preparation', 'Answer feedback and explanations', 'Road signs and traffic rules'] },
@@ -19,12 +20,6 @@ const languages = [
   { label: 'English', title: 'Understand the rules. Prepare with confidence.', note: 'Practice, road signs and mock tests in English.' },
   { label: 'Français', title: 'Comprenez les règles. Préparez-vous avec confiance.', note: 'Entraînement, panneaux et examens blancs en français.' },
   { label: 'Kinyarwanda', title: 'Itegure ikizamini cy’amategeko y’umuhanda.', note: 'Wige amategeko n’ibimenyetso byo mu muhanda mu Kinyarwanda.' },
-] as const
-const questions = [
-  ['How do I start learning?', 'Open the Igira application using Start learning, choose your language and follow the sign-in or visitor registration steps. You can then choose practice or a mock test.'],
-  ['Can I use Igira on my phone?', 'Yes. You can use the web application in a mobile browser, as well as on a laptop or desktop. No app-store download is needed to use the website.'],
-  ['Which languages are available?', 'The application supports English, French and Kinyarwanda. Choose your preferred learning language inside the application.'],
-  ['Does a mock-test result guarantee that I will pass?', 'No. Igira is a preparation tool. Practice results do not guarantee an official examination result or replace the requirements of the examination authority.'],
 ] as const
 
 export default function BrandLandingPage({ source }: { source: BlogCard[] }) {
@@ -42,10 +37,10 @@ export default function BrandLandingPage({ source }: { source: BlogCard[] }) {
     <section className="brand-hero">
       <img className="brand-hero-landscape" src="/blog-rwanda-roads.png" alt="" width={1024} height={1024} fetchPriority="high" />
       <div className="brand-container brand-hero-grid"><div className="brand-hero-copy">
-        <span className="brand-hero-label"><span /> Made for the road ahead</span>
+        <span className="brand-hero-label"><span /> Ikizamini cya provisoire online</span>
         <h1>Your journey to<br />the road starts here.</h1>
         <p>Prepare for Rwanda’s driving theory test with practice questions, mock examinations and clear explanations—in the language that works for you.</p>
-        <div className="brand-hero-actions"><a className="brand-button brand-button-yellow" href={outboundHref(APP_ORIGIN, 'homepage_app')}>Start learning <ArrowUpRight size={19} /></a><a className="brand-button brand-button-glass" href="#learning">Discover Igira <ArrowRight size={18} /></a></div>
+        <div className="brand-hero-actions"><a className="brand-button brand-button-yellow" href={outboundHref(APP_ORIGIN, 'homepage_start_test')} lang="rw">Tangira ikizamini <ArrowUpRight size={19} /></a><a className="brand-button brand-button-glass" href="#learning">Discover Igira <ArrowRight size={18} /></a></div>
         <div className="brand-hero-languages"><Globe2 size={18} /><span>English</span><i /><span>Français</span><i /><span>Kinyarwanda</span></div>
         <a className="brand-hero-sokrab" href={outboundHref('https://sokrab.com/home', 'homepage_sokrab')} target="_blank" rel="noopener noreferrer"><span>Hosting supported by</span><img src="/sokrab-logo-black.png" alt="Sokrab Group" width={130} height={40} /><ArrowUpRight size={15} /></a>
       </div><motion.div className="brand-hero-product" initial={reducedMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : .6, delay: .12 }}><div className="brand-device-label"><span /> Your practice. Your pace.</div><img src="/screens-hero-mobile.png" alt="Igira Provisoire learning experience on a phone" width={430} height={760} /><div className="brand-device-caption"><BookOpen size={18} /><span>A little practice.<br /><strong>A clearer understanding.</strong></span></div></motion.div></div>

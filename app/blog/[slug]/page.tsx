@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3 } from 'lucide-react'
 import SiteShell from '@/components/site-shell'
 import Markdown from 'react-markdown'
 import { getPublishedPost, getUploadedImage } from '@/lib/published-blog'
-import { APP_ORIGIN, SITE_ORIGIN } from '@/lib/site-config'
+import { APP_ORIGIN } from '@/lib/site-config'
+import { CANONICAL_ORIGIN, SHARE_IMAGE } from '@/lib/seo'
 import { blogArticles, getArticle } from '@/lib/blog-data'
 import { landingPageAssets } from '@/lib/landing-assets'
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!article) return { title: 'Article | Igira Provisoire' }
   const title = published?.seo_title || article.title
   const description = published?.seo_description || article.excerpt
-  const canonical = new URL(`/blog/${slug}`, SITE_ORIGIN).toString()
+  const canonical = new URL(`/blog/${slug}`, CANONICAL_ORIGIN).toString()
   return {
     title: `${title} | Igira Provisoire`,
     description,
@@ -37,8 +38,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title,
       description,
       url: canonical,
-      images: asset ? [{ url: new URL(asset.src, SITE_ORIGIN), alt: asset.alt }] : undefined,
+      siteName: 'Igira Provisoire',
+      images: asset ? [{ url: new URL(asset.src, CANONICAL_ORIGIN), alt: asset.alt }] : [SHARE_IMAGE],
     },
+    twitter: { card: 'summary_large_image', title, description, images: [asset ? new URL(asset.src, CANONICAL_ORIGIN).toString() : SHARE_IMAGE.url] },
   }
 }
 
